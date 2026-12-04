@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" data-accent="emerald">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>NutriFlow • Controle de Dieta e Calorias</title>
+    <link rel="stylesheet" href="style/style.css">
+</head>
+<body data-active-tab="summary">
+
+    <!-- Cabeçalho exclusivo para impressão -->
+    <div class="print-header">
+        <h1>Relatório Diário de Dieta — NutriFlow</h1>
+        <p id="printDateLabel"></p>
+    </div>
+
+    <!-- Barra Superior -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                </div>
+                <span>NutriFlow</span>
+            </div>
+
+            <div class="header-controls">
+                <!-- Seletor de Data com Setas de Navegação -->
+                <div class="date-nav" title="Selecionar dia do registro">
+                    <button type="button" id="btnPrevDay" title="Dia anterior" aria-label="Dia anterior">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <input type="date" id="datePicker" aria-label="Data da dieta">
+                    <button type="button" id="btnNextDay" title="Próximo dia" aria-label="Próximo dia">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                    <button type="button" id="btnToday" title="Ir para hoje">Hoje</button>
+                </div>
+            </div>
+
+            <!-- Botões de Tema, Exportação e Limpeza -->
+            <div class="header-top-actions">
+                <button type="button" class="btn btn-secondary" id="btnThemeToggle" title="Personalizar tema e cores" aria-label="Personalizar tema">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                    </svg>
+                    <span class="btn-label">Tema</span>
+                </button>
+
+                <button type="button" class="btn btn-secondary" id="btnPrint" title="Imprimir ou Salvar PDF" aria-label="Exportar relatório">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 6 2 18 2 18 9"/>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                        <rect width="12" height="8" x="6" y="14"/>
+                    </svg>
+                    <span class="btn-label">Exportar</span>
+                </button>
+
+                <button type="button" class="btn btn-danger-ghost" id="btnClearDay" title="Limpar registros deste dia" aria-label="Limpar registros do dia">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                    <span class="btn-label">Limpar</span>
+                </button>
+
+                <!-- Popover de Seleção de Tema e Cores -->
+                <div class="theme-popover" id="themePopover" role="dialog" aria-label="Configurações de tema">
+                    <div>
+                        <span class="theme-section-title">Aparência</span>
+                        <div class="mode-switch-group">
+                            <button type="button" class="mode-option-btn active" data-set-theme="light">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                                Claro
+                            </button>
+                            <button type="button" class="mode-option-btn" data-set-theme="dark">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                                Escuro
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="theme-section-title">Cor de Destaque</span>
+                        <div class="accent-swatches">
+                            <button type="button" class="swatch-btn active" data-set-accent="emerald" style="background: #10b981;" title="Esmeralda" aria-label="Tema Esmeralda"></button>
+                            <button type="button" class="swatch-btn" data-set-accent="ocean" style="background: #0ea5e9;" title="Oceano" aria-label="Tema Oceano"></button>
+                            <button type="button" class="swatch-btn" data-set-accent="indigo" style="background: #6366f1;" title="Índigo" aria-label="Tema Índigo"></button>
+                            <button type="button" class="swatch-btn" data-set-accent="terracotta" style="background: #f97316;" title="Terracota" aria-label="Tema Terracota"></button>
+                            <button type="button" class="swatch-btn" data-set-accent="rose" style="background: #ec4899;" title="Framboesa" aria-label="Tema Framboesa"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ======================================================================
+             1. PAINEL DE RESUMO E METAS DIÁRIAS
+             ====================================================================== -->
+        <section class="card full-width-section" data-mobile-view="summary" aria-label="Resumo diário de calorias">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20v-6M6 20V10M18 20V4"/>
+                    </svg>
+                    Resumo <span id="displayDateBadge" style="font-weight: 500; font-size: 0.84rem; color: var(--text-secondary);"></span>
+                </h2>
+                <button type="button" class="btn btn-secondary no-print" id="btnEditGoal" style="padding: 0.4rem 0.8rem; font-size: 0.82rem; min-height: 36px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                    </svg>
+                    Meta
+                </button>
+            </div>
+
+            <div class="summary-grid">
+                <div class="metric-box">
+                    <span class="metric-label">Meta Diária</span>
+                    <div class="metric-value" id="goalDisplayWrapper">
+                        <span id="goalValueText">2000</span>
+                        <span class="metric-unit">kcal</span>
+                    </div>
+                </div>
+
+                <div class="metric-box">
+                    <span class="metric-label">Consumido</span>
+                    <div class="metric-value" style="color: var(--accent-primary);">
+                        <span id="consumedValueText">0</span>
+                        <span class="metric-unit">kcal</span>
+                    </div>
+                </div>
+
+                <div class="metric-box">
+                    <span class="metric-label" id="remainingLabel">Saldo Restante</span>
+                    <div class="metric-value" id="remainingValueWrapper">
+                        <span id="remainingValueText">2000</span>
+                        <span class="metric-unit">kcal</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-wrapper">
+                <div class="progress-info">
+                    <span id="progressStatusText">0% da meta atingida</span>
+                    <span id="progressRatioText">0 / 2000 kcal</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressBarFill"></div>
+                </div>
+            </div>
+
+            <div class="macros-bar">
+                <div class="macro-item">
+                    <span class="macro-dot" style="background-color: var(--macro-prot);"></span>
+                    <div class="macro-details">
+                        <span class="macro-name">Proteínas</span>
+                        <span class="macro-val" id="totalProtText">0g</span>
+                    </div>
+                </div>
+                <div class="macro-item">
+                    <span class="macro-dot" style="background-color: var(--macro-carb);"></span>
+                    <div class="macro-details">
+                        <span class="macro-name">Carboidratos</span>
+                        <span class="macro-val" id="totalCarbText">0g</span>
+                    </div>
+                </div>
+                <div class="macro-item">
+                    <span class="macro-dot" style="background-color: var(--macro-fat);"></span>
+                    <div class="macro-details">
+                        <span class="macro-name">Gorduras</span>
+                        <span class="macro-val" id="totalFatText">0g</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             2. COLUNA ESQUERDA: FORMULÁRIO (DRAWER NO MOBILE) + REFEIÇÕES
+             ====================================================================== -->
+        <div class="left-column">
+            <!-- Backdrop do Drawer Mobile -->
+            <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+            <!-- Formulário de Adição de Alimento -->
+            <section class="card no-print" id="foodFormSection" aria-label="Adicionar alimento">
+                <div class="drawer-handle" id="drawerHandle" title="Arraste ou toque para fechar">
+                    <span></span>
+                </div>
+
+                <div class="card-header">
+                    <h2 class="card-title" id="formCardTitle">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+                        </svg>
+                        Registrar Alimento
+                    </h2>
+                    <div style="display: flex; gap: 0.4rem;">
+                        <button type="button" class="btn btn-secondary" id="btnCancelEditFood" style="display: none; padding: 0.3rem 0.65rem; font-size: 0.8rem; min-height: 36px;">
+                            Cancelar
+                        </button>
+                        <button type="button" class="btn-icon" id="btnCloseDrawer" aria-label="Fechar formulário" style="display: none;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-foods-section">
+                    <span class="quick-foods-label">Sugestões rápidas (toque para preencher):</span>
+                    <div class="quick-foods-chips" id="quickFoodsContainer"></div>
+                </div>
+
+                <form id="foodForm" class="food-form">
+                    <input type="hidden" id="editingFoodId" value="">
+                    
+                    <div class="food-form-row-2">
+                        <div class="form-group">
+                            <label for="foodName">Nome do Alimento *</label>
+                            <input type="text" id="foodName" class="form-control" placeholder="Ex: Peito de frango grelhado" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="foodMeal">Refeição *</label>
+                            <select id="foodMeal" class="form-control">
+                                <option value="Café da Manhã">Café da Manhã</option>
+                                <option value="Almoço">Almoço</option>
+                                <option value="Lanche">Lanche</option>
+                                <option value="Jantar">Jantar</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="food-form-row-3">
+                        <div class="form-group">
+                            <label for="foodQty">Quantidade *</label>
+                            <input type="number" id="foodQty" class="form-control" step="any" min="0.1" value="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="foodUnit">Unidade</label>
+                            <select id="foodUnit" class="form-control">
+                                <option value="g">gramas (g)</option>
+                                <option value="ml">mililitros (ml)</option>
+                                <option value="un">unidade(s)</option>
+                                <option value="fatia">fatia(s)</option>
+                                <option value="colher">colher(es)</option>
+                                <option value="xícara">xícara(s)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="foodKcal">Calorias (kcal) *</label>
+                            <input type="number" id="foodKcal" class="form-control" step="1" min="0" placeholder="Ex: 165" required>
+                        </div>
+                    </div>
+
+                    <button type="button" class="macro-toggle-btn" id="btnToggleMacros">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                        <span>Informar Macronutrientes (opcional)</span>
+                    </button>
+
+                    <div class="macro-fields-container" id="macroFieldsContainer">
+                        <div class="food-form-macros">
+                            <div class="form-group">
+                                <label for="foodProt">Proteínas (g)</label>
+                                <input type="number" id="foodProt" class="form-control" step="0.1" min="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="foodCarb">Carboidratos (g)</label>
+                                <input type="number" id="foodCarb" class="form-control" step="0.1" min="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="foodFat">Gorduras (g)</label>
+                                <input type="number" id="foodFat" class="form-control" step="0.1" min="0" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="btnSubmitFood" style="width: 100%; padding: 0.7rem;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/><path d="M12 5v14"/>
+                        </svg>
+                        <span>Adicionar à Dieta</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Lista de Refeições do Dia -->
+            <section class="card" data-mobile-view="meals" aria-label="Refeições registradas">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                        </svg>
+                        Refeições do Dia
+                    </h2>
+                </div>
+
+                <div class="meal-tabs no-print" id="mealTabs">
+                    <button type="button" class="meal-tab active" data-filter="Todas">Todas</button>
+                    <button type="button" class="meal-tab" data-filter="Café da Manhã">Café da Manhã</button>
+                    <button type="button" class="meal-tab" data-filter="Almoço">Almoço</button>
+                    <button type="button" class="meal-tab" data-filter="Lanche">Lanche</button>
+                    <button type="button" class="meal-tab" data-filter="Jantar">Jantar</button>
+                </div>
+
+                <div class="meals-list" id="mealsContainer"></div>
+            </section>
+        </div>
+
+        <!-- ======================================================================
+             3. COLUNA DIREITA: ANOTAÇÕES E OBSERVAÇÕES DA DIETA
+             ====================================================================== -->
+        <aside class="notes-column" data-mobile-view="notes">
+            <section class="card" aria-label="Anotações da dieta">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                        </svg>
+                        Anotações da Dieta
+                    </h2>
+                </div>
+
+                <form id="noteForm" class="note-form no-print">
+                    <input type="hidden" id="editingNoteId" value="">
+                    <textarea id="noteContent" class="form-control note-textarea" placeholder="Registre consumo de água, sensação de saciedade, treino ou orientações..." required></textarea>
+                    
+                    <div class="note-form-footer">
+                        <select id="noteCategory" class="note-tag-select" aria-label="Categoria da anotação">
+                            <option value="Diário">📝 Diário / Geral</option>
+                            <option value="Hidratação">💧 Hidratação</option>
+                            <option value="Saciedade">🍽️ Saciedade / Fome</option>
+                            <option value="Treino">💪 Treino / Energia</option>
+                            <option value="Nutricionista">🩺 Nutricionista</option>
+                        </select>
+
+                        <div style="display: flex; gap: 0.45rem;">
+                            <button type="button" class="btn btn-secondary" id="btnCancelEditNote" style="display: none;">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="btnSubmitNote">
+                                Salvar Nota
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="notes-list" id="notesContainer"></div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Barra de Navegação Inferior Exclusiva para Mobile -->
+    <nav class="mobile-bottom-nav no-print" aria-label="Navegação principal mobile">
+        <button type="button" class="nav-tab-btn active" data-nav-tab="summary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20v-6M6 20V10M18 20V4"/>
+            </svg>
+            <span>Resumo</span>
+        </button>
+
+        <button type="button" class="nav-tab-btn" data-nav-tab="meals">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+            <span>Refeições</span>
+        </button>
+
+        <button type="button" class="nav-fab-btn" id="btnOpenFoodDrawer" title="Registrar Alimento" aria-label="Registrar Alimento">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+        </button>
+
+        <button type="button" class="nav-tab-btn" data-nav-tab="notes">
+            <span class="nav-badge" id="mobileNotesBadge" style="display: none;">0</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+            <span>Notas</span>
+        </button>
+    </nav>
+
+    <!-- Notificação Flutuante (Toast) -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Modal Customizado para Confirmações -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <h3 class="modal-title" id="modalTitle">Confirmar ação</h3>
+            <p class="modal-desc" id="modalDesc">Tem certeza que deseja prosseguir?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="modalConfirmBtn" style="background: var(--danger); box-shadow: none;">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script/script.js">
+
+    </script>
+</body>
+</html>
